@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شركة ضفاف البحر للتجارة العامة والتخليص الكمركي والنقل العام</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar glass">
+      <div class="brand-right">
+        <img src="logo.png" alt="شعار الشركة" class="logo" />
+        <div>
+          <h1>شركة ضفاف البحر</h1>
+          <p>للتجارة العامة والتخليص الكمركي والنقل العام</p>
+        </div>
+      </div>
+      <button class="icon-btn" id="toggleThemeBtn" title="تبديل الوضع">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+    </header>
+
+    <main class="content-wrap">
+      <section id="tab-dashboard" class="tab-page active">
+        <div class="hero glass">
+          <div>
+            <h2>نظام إدارة الحاويات والشركات</h2>
+            <p>واجهة موحدة لإدارة الشركات، الحاويات، الدفعات، التخليص، البوالص، والتقارير.</p>
+          </div>
+          <div class="hero-actions">
+            <button class="primary-btn" id="quickAddCompanyBtn"><i class="fa-solid fa-building"></i> إضافة شركة</button>
+            <button class="secondary-btn" id="quickPrintDashboardBtn"><i class="fa-solid fa-print"></i> طباعة الملخص</button>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="dashboardStats"></div>
+
+        <div class="grid-2">
+          <div class="panel glass">
+            <div class="panel-header">
+              <h3><i class="fa-solid fa-clock-rotate-left"></i> آخر العمليات</h3>
+            </div>
+            <div id="recentActivities" class="list-stack empty-state-small">لا توجد عمليات بعد</div>
+          </div>
+
+          <div class="panel glass">
+            <div class="panel-header">
+              <h3><i class="fa-solid fa-chart-column"></i> ملخص سريع</h3>
+            </div>
+            <div id="quickSummary" class="summary-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-companies" class="tab-page">
+        <div class="panel glass">
+          <div class="panel-header responsive-row">
+            <h3><i class="fa-solid fa-building"></i> إدارة الشركات</h3>
+            <div class="toolbar">
+              <input type="text" id="companySearch" class="text-input" placeholder="بحث باسم الشركة..." />
+              <button class="primary-btn" id="addCompanyBtn"><i class="fa-solid fa-plus"></i> إضافة شركة</button>
+            </div>
+          </div>
+          <div id="companiesList" class="cards-grid"></div>
+        </div>
+      </section>
+
+      <section id="tab-company" class="tab-page">
+        <div id="noSelectedCompany" class="panel glass empty-state-large">
+          <i class="fa-solid fa-folder-open"></i>
+          <h3>لم يتم اختيار شركة</h3>
+          <p>اختر شركة من تبويب الشركات حتى تظهر بياناتها الكاملة هنا.</p>
+        </div>
+
+        <div id="selectedCompanyView" class="hidden">
+          <div class="company-head glass">
+            <div>
+              <h2 id="selectedCompanyName">اسم الشركة</h2>
+              <p id="selectedCompanyMeta">بيانات الشركة وتفاصيلها</p>
+            </div>
+            <div class="toolbar wrap">
+              <button class="secondary-btn" id="editSelectedCompanyBtn"><i class="fa-solid fa-pen"></i> تعديل</button>
+              <button class="danger-btn" id="deleteSelectedCompanyBtn"><i class="fa-solid fa-trash"></i> حذف</button>
+            </div>
+          </div>
+
+          <div class="stats-grid" id="companyStats"></div>
+
+          <div class="subtabs glass">
+            <button class="subtab-btn active" data-subtab="containers"><i class="fa-solid fa-boxes-stacked"></i> الحاويات</button>
+            <button class="subtab-btn" data-subtab="payments"><i class="fa-solid fa-money-bill-wave"></i> الدفعات النقدية</button>
+            <button class="subtab-btn" data-subtab="clearance"><i class="fa-solid fa-file-invoice"></i> التخليص</button>
+            <button class="subtab-btn" data-subtab="bills"><i class="fa-solid fa-receipt"></i> البوالص والتفاصيل</button>
+          </div>
+
+          <div class="subtab-page active" id="subtab-containers">
+            <div class="panel glass">
+              <div class="panel-header responsive-row">
+                <h3>إضافة عملية حاويات</h3>
+                <div class="hint">الحساب التلقائي: عدد الحاويات × ربح الحاوية</div>
+              </div>
+              <form id="containerForm" class="form-grid">
+                <input type="hidden" id="containerId" />
+                <div>
+                  <label>التاريخ</label>
+                  <input type="date" id="containerDate" class="text-input" required>
+                </div>
+                <div>
+                  <label>اسم الزبون</label>
+                  <input type="text" id="containerCustomer" class="text-input" placeholder="اسم الزبون" required>
+                </div>
+                <div>
+                  <label>عدد الحاويات</label>
+                  <input type="number" id="containerCount" min="1" step="1" class="text-input" required>
+                </div>
+                <div>
+                  <label>ربح الحاوية الواحدة</label>
+                  <input type="number" id="containerProfitPerUnit" min="0" step="1000" class="text-input" required>
+                </div>
+                <div>
+                  <label>الربح التلقائي</label>
+                  <input type="number" id="containerAutoProfit" class="text-input" readonly>
+                </div>
+                <div>
+                  <label>الربح اليدوي (اختياري)</label>
+                  <input type="number" id="containerManualProfit" min="0" step="1000" class="text-input" placeholder="اتركه فارغ للاعتماد على التلقائي">
+                </div>
+                <div>
+                  <label>الضريبة %</label>
+                  <input type="number" id="containerTaxRate" min="0" step="0.01" class="text-input" placeholder="مثال 15">
+                </div>
+                <div>
+                  <label>رقم مرجعي</label>
+                  <input type="text" id="containerRef" class="text-input" placeholder="رقم أو رمز داخلي">
+                </div>
+                <div class="full-span">
+                  <label>ملاحظات</label>
+                  <textarea id="containerNotes" class="text-input" rows="3" placeholder="ملاحظات إضافية"></textarea>
+                </div>
+                <div class="full-span form-actions">
+                  <button class="primary-btn" type="submit"><i class="fa-solid fa-floppy-disk"></i> حفظ العملية</button>
+                  <button class="ghost-btn" type="button" id="resetContainerFormBtn">تفريغ</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="panel glass">
+              <div class="panel-header responsive-row">
+                <h3>عمليات الحاويات</h3>
+                <div class="toolbar wrap">
+                  <input type="month" id="containerMonthFilter" class="text-input compact-input">
+                  <button class="secondary-btn" id="customerInvoiceBtn"><i class="fa-solid fa-file-lines"></i> فاتورة/كشف للزبون</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>اختيار</th>
+                      <th>التاريخ</th>
+                      <th>الزبون</th>
+                      <th>الحاويات</th>
+                      <th>ربح/حاوية</th>
+                      <th>الربح</th>
+                      <th>الضريبة</th>
+                      <th>الصافي</th>
+                      <th>إجراءات</th>
+                    </tr>
+                  </thead>
+                  <tbody id="containersTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="subtab-page" id="subtab-payments">
+            <div class="panel glass">
+              <div class="panel-header"><h3>إضافة دفعة نقدية</h3></div>
+              <form id="paymentForm" class="form-grid">
+                <input type="hidden" id="paymentId">
+                <div>
+                  <label>التاريخ</label>
+                  <input type="date" id="paymentDate" class="text-input" required>
+                </div>
+                <div>
+                  <label>الجهة / الزبون</label>
+                  <input type="text" id="paymentParty" class="text-input" required>
+                </div>
+                <div>
+                  <label>المبلغ</label>
+                  <input type="number" id="paymentAmount" class="text-input" min="0" step="1000" required>
+                </div>
+                <div>
+                  <label>نوع العملية</label>
+                  <select id="paymentType" class="text-input">
+                    <option value="قبض">قبض</option>
+                    <option value="صرف">صرف</option>
+                    <option value="تسديد">تسديد</option>
+                  </select>
+                </div>
+                <div class="full-span">
+                  <label>ملاحظات</label>
+                  <textarea id="paymentNotes" class="text-input" rows="3"></textarea>
+                </div>
+                <div class="full-span form-actions">
+                  <button class="primary-btn" type="submit">حفظ الدفعة</button>
+                  <button class="ghost-btn" type="button" id="resetPaymentFormBtn">تفريغ</button>
+                </div>
+              </form>
+            </div>
+            <div class="panel glass">
+              <div class="panel-header"><h3>قائمة الدفعات</h3></div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>التاريخ</th>
+                      <th>الجهة</th>
+                      <th>النوع</th>
+                      <th>المبلغ</th>
+                      <th>ملاحظات</th>
+                      <th>إجراءات</th>
+                    </tr>
+                  </thead>
+                  <tbody id="paymentsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="subtab-page" id="subtab-clearance">
+            <div class="panel glass">
+              <div class="panel-header"><h3>إضافة عملية تخليص</h3></div>
+              <form id="clearanceForm" class="form-grid">
+                <input type="hidden" id="clearanceId">
+                <div>
+                  <label>التاريخ</label>
+                  <input type="date" id="clearanceDate" class="text-input" required>
+                </div>
+                <div>
+                  <label>الوصف</label>
+                  <input type="text" id="clearanceDescription" class="text-input" required>
+                </div>
+                <div>
+                  <label>الرسوم</label>
+                  <input type="number" id="clearanceFees" class="text-input" min="0" step="1000" required>
+                </div>
+                <div>
+                  <label>الحالة</label>
+                  <select id="clearanceStatus" class="text-input">
+                    <option value="مكتمل">مكتمل</option>
+                    <option value="قيد المعالجة">قيد المعالجة</option>
+                    <option value="معلّق">معلّق</option>
+                  </select>
+                </div>
+                <div class="full-span">
+                  <label>ملاحظات</label>
+                  <textarea id="clearanceNotes" class="text-input" rows="3"></textarea>
+                </div>
+                <div class="full-span form-actions">
+                  <button class="primary-btn" type="submit">حفظ التخليص</button>
+                  <button class="ghost-btn" type="button" id="resetClearanceFormBtn">تفريغ</button>
+                </div>
+              </form>
+            </div>
+            <div class="panel glass">
+              <div class="panel-header"><h3>عمليات التخليص</h3></div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>التاريخ</th>
+                      <th>الوصف</th>
+                      <th>الرسوم</th>
+                      <th>الحالة</th>
+                      <th>ملاحظات</th>
+                      <th>إجراءات</th>
+                    </tr>
+                  </thead>
+                  <tbody id="clearanceTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="subtab-page" id="subtab-bills">
+            <div class="panel glass">
+              <div class="panel-header"><h3>إضافة بوليصة / تفاصيل</h3></div>
+              <form id="billForm" class="form-grid">
+                <input type="hidden" id="billId">
+                <div>
+                  <label>التاريخ</label>
+                  <input type="date" id="billDate" class="text-input" required>
+                </div>
+                <div>
+                  <label>رقم البوليصة</label>
+                  <input type="text" id="billNumber" class="text-input" required>
+                </div>
+                <div>
+                  <label>نوع البوليصة</label>
+                  <input type="text" id="billType" class="text-input" placeholder="نوع البوليصة">
+                </div>
+                <div>
+                  <label>المبلغ</label>
+                  <input type="number" id="billAmount" class="text-input" min="0" step="1000">
+                </div>
+                <div class="full-span">
+                  <label>التفاصيل</label>
+                  <textarea id="billDetails" class="text-input" rows="3"></textarea>
+                </div>
+                <div class="full-span form-actions">
+                  <button class="primary-btn" type="submit">حفظ البوليصة</button>
+                  <button class="ghost-btn" type="button" id="resetBillFormBtn">تفريغ</button>
+                </div>
+              </form>
+            </div>
+            <div class="panel glass">
+              <div class="panel-header"><h3>قائمة البوالص والتفاصيل</h3></div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>التاريخ</th>
+                      <th>رقم البوليصة</th>
+                      <th>النوع</th>
+                      <th>المبلغ</th>
+                      <th>التفاصيل</th>
+                      <th>إجراءات</th>
+                    </tr>
+                  </thead>
+                  <tbody id="billsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-reports" class="tab-page">
+        <div class="panel glass">
+          <div class="panel-header responsive-row">
+            <h3><i class="fa-solid fa-chart-pie"></i> التقارير والفواتير</h3>
+            <div class="toolbar wrap">
+              <select id="reportCompanyFilter" class="text-input compact-input"></select>
+              <select id="reportType" class="text-input compact-input">
+                <option value="internal">تقرير داخلي</option>
+                <option value="customer">تقرير زبون</option>
+              </select>
+              <select id="reportRange" class="text-input compact-input">
+                <option value="day">يومي</option>
+                <option value="month">شهري</option>
+                <option value="year">سنوي</option>
+                <option value="all">الكل</option>
+              </select>
+              <input type="date" id="reportDate" class="text-input compact-input">
+              <button class="primary-btn" id="generateReportBtn"><i class="fa-solid fa-wand-magic-sparkles"></i> توليد التقرير</button>
+              <button class="secondary-btn" id="printReportBtn"><i class="fa-solid fa-print"></i> طباعة / PDF</button>
+            </div>
+          </div>
+          <div id="reportOutput" class="report-paper"></div>
+        </div>
+      </section>
+
+      <section id="tab-settings" class="tab-page">
+        <div class="grid-2">
+          <div class="panel glass">
+            <div class="panel-header"><h3><i class="fa-solid fa-gear"></i> إعدادات عامة</h3></div>
+            <form id="settingsForm" class="form-grid">
+              <div>
+                <label>اسم الشركة</label>
+                <input type="text" id="settingCompanyName" class="text-input">
+              </div>
+              <div>
+                <label>نسبة الضريبة الافتراضية %</label>
+                <input type="number" id="settingDefaultTax" class="text-input" min="0" step="0.01">
+              </div>
+              <div>
+                <label>ربح الحاوية الافتراضي</label>
+                <input type="number" id="settingDefaultProfitPerUnit" class="text-input" min="0" step="1000">
+              </div>
+              <div>
+                <label>الهاتف</label>
+                <input type="text" id="settingPhone" class="text-input">
+              </div>
+              <div class="full-span">
+                <label>العنوان</label>
+                <input type="text" id="settingAddress" class="text-input">
+              </div>
+              <div class="full-span form-actions">
+                <button class="primary-btn" type="submit">حفظ الإعدادات</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel glass">
+            <div class="panel-header"><h3><i class="fa-solid fa-database"></i> البيانات</h3></div>
+            <div class="action-stack">
+              <button class="secondary-btn" id="exportDataBtn"><i class="fa-solid fa-file-export"></i> تصدير نسخة JSON</button>
+              <label class="file-label">
+                <input type="file" id="importDataInput" accept="application/json" hidden>
+                <span class="primary-btn"><i class="fa-solid fa-file-import"></i> استيراد نسخة JSON</span>
+              </label>
+              <button class="danger-btn" id="resetAllBtn"><i class="fa-solid fa-trash-can"></i> مسح كل البيانات</button>
+            </div>
+            <div class="note-box">
+              الملاحظة: النظام الحالي يعمل محلياً عبر المتصفح باستخدام التخزين المحلي. لاحقاً يمكن ربطه بقاعدة بيانات مباشرة حتى يتزامن بين الأجهزة.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav glass">
+      <button class="nav-btn active" data-tab="dashboard"><i class="fa-solid fa-house"></i><span>الرئيسية</span></button>
+      <button class="nav-btn" data-tab="companies"><i class="fa-solid fa-building"></i><span>الشركات</span></button>
+      <button class="nav-btn" data-tab="company"><i class="fa-solid fa-folder-tree"></i><span>الشركة</span></button>
+      <button class="nav-btn" data-tab="reports"><i class="fa-solid fa-chart-line"></i><span>التقارير</span></button>
+      <button class="nav-btn" data-tab="settings"><i class="fa-solid fa-gear"></i><span>الإعدادات</span></button>
+    </nav>
+  </div>
+
+  <div class="modal" id="companyModal">
+    <div class="modal-card glass">
+      <div class="modal-header">
+        <h3 id="companyModalTitle">إضافة شركة</h3>
+        <button class="icon-btn modal-close" data-close="companyModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="companyForm" class="form-grid">
+        <input type="hidden" id="companyId">
+        <div>
+          <label>اسم الشركة</label>
+          <input type="text" id="companyName" class="text-input" required>
+        </div>
+        <div>
+          <label>اسم الزبون / الجهة</label>
+          <input type="text" id="companyClientName" class="text-input">
+        </div>
+        <div>
+          <label>الهاتف</label>
+          <input type="text" id="companyPhone" class="text-input">
+        </div>
+        <div>
+          <label>العنوان</label>
+          <input type="text" id="companyAddress" class="text-input">
+        </div>
+        <div class="full-span">
+          <label>ملاحظات</label>
+          <textarea id="companyNotes" class="text-input" rows="3"></textarea>
+        </div>
+        <div class="full-span form-actions">
+          <button class="primary-btn" type="submit">حفظ الشركة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
